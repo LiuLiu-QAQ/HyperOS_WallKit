@@ -70,9 +70,23 @@ if type set_perm >/dev/null 2>&1; then
     set_perm "$MODPATH/webroot/cache" 0 0 0755
 fi
 
-CUSTOM_DIR="/data/adb/hyperos4_wallpaper_studio/wallpapers"
+CUSTOM_DIR="/data/adb/hyperos_wallkit/wallpapers"
+LEGACY_DIR="/data/adb/hyperos4_wallpaper_studio/wallpapers"
 mkdir -p "$CUSTOM_DIR" 2>/dev/null
-chmod 0755 "/data/adb/hyperos4_wallpaper_studio" "$CUSTOM_DIR" 2>/dev/null || true
+chmod 0755 "/data/adb/hyperos_wallkit" "$CUSTOM_DIR" 2>/dev/null || true
+
+# Auto-migrate existing custom wallpaper sets from legacy ID directory if present
+if [ -d "$LEGACY_DIR" ]; then
+    for old_group in "$LEGACY_DIR"/*; do
+        [ -d "$old_group" ] || continue
+        [ -f "$old_group/wallpaper_config.json" ] || continue
+        gname="${old_group##*/}"
+        if [ ! -d "$CUSTOM_DIR/$gname" ]; then
+            cp -rf "$old_group" "$CUSTOM_DIR/$gname" 2>/dev/null || true
+            ui_print "- 已自动迁移旧版自定义壁纸集：$gname"
+        fi
+    done
+fi
 
 # Pre-sync existing custom wallpaper sets into $MODPATH/system/product so both
 # NoMount and standard metamodules (Hybrid Mount / Magic Mount-rs) keep them mounted on upgrade.

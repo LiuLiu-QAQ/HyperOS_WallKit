@@ -17,7 +17,7 @@
 
 - **Read-Only System Integration**: Directly reads built-in wallpaper sets from `/product/media/wallpaper/wallpaper_group` without copying, duplicating, or modifying system files.
 - **Automatic `10_`+ Numbering**: Custom wallpaper sets are automatically numbered starting from `10_` (`10_`, `11_`, `12_`…), keeping them cleanly isolated from the system's first 10 built-in slots. Chinese titles are automatically converted to ASCII Pinyin folder names (e.g., `极光夜景` → `10_ji_guang_ye_jing`).
-- **Safe Isolated Storage**: Custom wallpaper sets are stored in `/data/adb/hyperos4_wallpaper_studio/wallpapers` instead of `/sdcard`, preventing Android Gallery/MediaStore clutter or accidental deletion, and preserving all uploaded wallpapers across in-place module upgrades.
+- **Safe Isolated Storage**: Custom wallpaper sets are stored in `/data/adb/hyperos_wallkit/wallpapers` instead of `/sdcard`, preventing Android Gallery/MediaStore clutter or accidental deletion, and preserving all uploaded wallpapers across in-place module upgrades.
 - **Adaptive Tablet & Phone UI**: Features a HyperOS-style collapsing large title header, floating frosted-glass bottom navigation bar, and automatic device/resolution detection—displaying tablet wallpapers in **16:10 landscape** orientation.
 - **Dual-Mode Metamodule Support**:
   - Automatically checks for an installed metamodule during flashing;
@@ -41,12 +41,12 @@
 
 ### First-Time Installation
 1. Make sure **KernelSU / APatch** (with WebUI support) and one of the supported **metamodules** above are installed.
-2. Download `HyperOS_WallKit_v1.0.zip` from the **Releases** section.
+2. Download `HyperOS_WallKit_v1.0.0.zip` from the **Releases** section.
 3. Flash the module in your root manager and reboot, then open the module WebUI.
 
 ### Upgrade & Uninstall
-- **In-Place Upgrade**: Flash the new ZIP directly over the existing module (do **not** uninstall first). All custom wallpaper sets in `/data/adb/hyperos4_wallpaper_studio/wallpapers` are preserved automatically.
-- **Clean Uninstall**: Uninstall the module in your root manager and reboot. `uninstall.sh` automatically unloads NoMount rules and deletes `/data/adb/hyperos4_wallpaper_studio` and `/data/local/tmp/hyperos4_wallpaper_studio.log*`, leaving zero residue.
+- **In-Place Upgrade**: Flash the new ZIP directly over the existing module (do **not** uninstall first). All custom wallpaper sets in `/data/adb/hyperos_wallkit/wallpapers` are preserved automatically.
+- **Clean Uninstall**: Uninstall the module in your root manager and reboot. `uninstall.sh` automatically unloads NoMount rules and deletes `/data/adb/hyperos_wallkit` and `/data/local/tmp/hyperos_wallkit.log*`, leaving zero residue.
 
 ---
 
@@ -55,9 +55,9 @@
 | Purpose | Path |
 |---|---|
 | Built-in System Wallpaper Groups (Read-Only) | `/product/media/wallpaper/wallpaper_group/` |
-| Custom Wallpaper Sets Storage | `/data/adb/hyperos4_wallpaper_studio/wallpapers/` |
+| Custom Wallpaper Sets Storage | `/data/adb/hyperos_wallkit/wallpapers/` |
 | Exported ZIP / JSON / Logs | `/sdcard/Download/` |
-| Runtime Log | `/data/local/tmp/hyperos4_wallpaper_studio.log` |
+| Runtime Log | `/data/local/tmp/hyperos_wallkit.log` |
 
 ---
 

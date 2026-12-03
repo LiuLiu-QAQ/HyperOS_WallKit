@@ -1,8 +1,8 @@
 #!/system/bin/sh
 
-MODDIR="/data/adb/modules/hyperos4_wallpaper_studio"
-DATA_ROOT="/data/adb/hyperos4_wallpaper_studio"
-LOG="/data/local/tmp/hyperos4_wallpaper_studio.log"
+MODDIR="/data/adb/modules/hyperos_wallkit"
+DATA_ROOT="/data/adb/hyperos_wallkit"
+LOG="/data/local/tmp/hyperos_wallkit.log"
 NM="/data/adb/modules/nomount/bin/nm"
 
 if [ ! -x "$NM" ]; then
@@ -17,7 +17,7 @@ fi
 # 1. Unload NoMount module & clean up ALL rules belonging to this module (including deleted)
 if [ -x "$NM" ]; then
     "$NM" module unload "$MODDIR" >/dev/null 2>&1 || true
-    "$NM" rule list 2>/dev/null | grep "hyperos4_wallpaper_studio" | while IFS= read -r line; do
+    "$NM" rule list 2>/dev/null | grep "hyperos_wallkit" | while IFS= read -r line; do
         vpath="${line%% -> *}"
         [ -n "$vpath" ] && "$NM" rule del "$vpath" >/dev/null 2>&1 || true
     done

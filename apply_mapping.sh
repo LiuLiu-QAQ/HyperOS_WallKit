@@ -5,11 +5,11 @@ case "$0" in
     *) MODDIR=. ;;
 esac
 
-CUSTOM_DIR="/data/adb/hyperos4_wallpaper_studio/wallpapers"
+CUSTOM_DIR="/data/adb/hyperos_wallkit/wallpapers"
 STAGE_DIR="$MODDIR/system/product/media/wallpaper/wallpaper_group"
 ALT_STAGE_DIR="$MODDIR/product/media/wallpaper/wallpaper_group"
 NM="/data/adb/modules/nomount/bin/nm"
-LOG="/data/local/tmp/hyperos4_wallpaper_studio.log"
+LOG="/data/local/tmp/hyperos_wallkit.log"
 
 log() {
     echo "$(date '+%Y-%m-%d %H:%M:%S') [mapping] $*" >> "$LOG"
@@ -61,7 +61,7 @@ done
 
 umask 022
 mkdir -p "$CUSTOM_DIR" 2>/dev/null
-chmod 0755 "/data/adb/hyperos4_wallpaper_studio" "$CUSTOM_DIR" 2>/dev/null || true
+chmod 0755 "/data/adb/hyperos_wallkit" "$CUSTOM_DIR" 2>/dev/null || true
 if [ ! -d "$CUSTOM_DIR" ]; then
     log "custom folder missing: $CUSTOM_DIR"
     echo "Custom folder not found: $CUSTOM_DIR"
@@ -78,7 +78,7 @@ fi
 # Must run BEFORE deleting/rebuilding $STAGE_DIR.
 if [ -n "$NM" ] && [ -x "$NM" ]; then
     "$NM" module unload "$MODDIR" >/dev/null 2>&1 || true
-    "$NM" rule list 2>/dev/null | grep "hyperos4_wallpaper_studio" | while IFS= read -r line; do
+    "$NM" rule list 2>/dev/null | grep "hyperos_wallkit" | while IFS= read -r line; do
         vpath="${line%% -> *}"
         [ -n "$vpath" ] && "$NM" rule del "$vpath" >/dev/null 2>&1 || true
     done

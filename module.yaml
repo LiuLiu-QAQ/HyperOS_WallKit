@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/KernelSU-Modules/tools/main/schemas/module.schema.json
 schemaVersion: 1
-id: hyperos4_wallpaper_studio
+id: hyperos_wallkit
 name: HyperOS WallKit
 summary: Dynamic wallpaper set manager for HyperOS 4 tablets with WebUI and multi-metamodule support.
 description: README.md

@@ -1,14 +1,14 @@
 (() => {
   "use strict";
 
-  const MODULE_ID = "hyperos4_wallpaper_studio";
+  const MODULE_ID = "hyperos_wallkit";
   const MODULE_DIR = `/data/adb/modules/${MODULE_ID}`;
   const DATA_ROOT = `/data/adb/${MODULE_ID}`;
   const CUSTOM_DIR = `${DATA_ROOT}/wallpapers`;
   const SYSTEM_GROUP_DIR = "/product/media/wallpaper/wallpaper_group";
   const CACHE_DIR = `${MODULE_DIR}/webroot/cache`;
   const DOWNLOAD_DIR = "/sdcard/Download";
-  const LOG_PATH = "/data/local/tmp/hyperos4_wallpaper_studio.log";
+  const LOG_PATH = "/data/local/tmp/hyperos_wallkit.log";
   const LOG_MAX_BYTES = 512 * 1024;
   const MAX_DIM = 4096;
   const THUMB_DIM = 360;
@@ -240,7 +240,7 @@
     try {
       $("#debug-downloads").replaceChildren();
       const text = await readText(LOG_PATH).catch(() => "");
-      const name = `HyperOS4_Wallpaper_Studio_${timestamp()}.log`;
+      const name = `HyperOS_WallKit_${timestamp()}.log`;
       const path = `${DOWNLOAD_DIR}/${name}`;
       await writeText(path, text || "(empty log)\n");
       showDownload(
@@ -1410,7 +1410,7 @@
       const name =
         groups.length === 1
           ? `${groups[0].name}.zip`
-          : `HyperOS4_Wallpaper_Studio_${timestamp()}.zip`;
+          : `HyperOS_WallKit_${timestamp()}.zip`;
       const path = `${DOWNLOAD_DIR}/${name}`;
       await writeBase64(path, await bytesToBase64(zipBytes), (ratio) => {
         setProgress("#tool-progress", 90 + ratio * 9);

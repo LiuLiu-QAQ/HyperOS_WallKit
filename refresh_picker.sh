@@ -4,7 +4,7 @@ case "$0" in
     */*) MODDIR=${0%/*} ;;
     *) MODDIR=. ;;
 esac
-LOG="/data/local/tmp/hyperos4_wallpaper_studio.log"
+LOG="/data/local/tmp/hyperos_wallkit.log"
 
 if [ -f "$LOG" ] && [ "$(wc -c < "$LOG" 2>/dev/null || echo 0)" -gt 524288 ]; then
     mv -f "$LOG" "$LOG.1" 2>/dev/null || true
