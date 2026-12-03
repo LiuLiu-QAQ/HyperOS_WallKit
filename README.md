@@ -1,69 +1,74 @@
 # HyperOS WallKit
 
-> HyperOS 4 平板壁纸集管理器（KernelSU WebUI 模块），适用于平板，支持 NoMount / Hybrid Mount / Magic Mount-rs 元模块。
+<p align="center">
+  <strong>English</strong> | <a href="./README_zh-CN.md">简体中文</a>
+</p>
+
+> A dynamic wallpaper set manager for **HyperOS 4 Tablets** (KernelSU / APatch WebUI module), compatible with **NoMount**, **Hybrid Mount**, and **Magic Mount-rs** metamodules.
 
 [![Version](https://img.shields.io/badge/version-1.0.0-3482ff?style=flat-square)](#)
-[![Target](https://img.shields.io/badge/device-HyperOS%20Tablet-0d9488?style=flat-square)](#)
+[![Device](https://img.shields.io/badge/device-HyperOS%20Tablet-0d9488?style=flat-square)](#)
 [![Root](https://img.shields.io/badge/Root-KernelSU%20%2F%20APatch-6366f1?style=flat-square)](#)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](./LICENSE)
 
 ---
 
-## 核心特性
+## Features
 
-- **系统直读，零修改、零重复写入**：直接只读扫描 `/product/media/wallpaper/wallpaper_group` 中的系统自带壁纸组并展示，保护系统原生壁纸不被误删或改写。
-- **自定义壁纸集自动从 `10_` 递增**：自定义目录统一以 `10_`、`11_`、`12_`……递增编号，中文标题自动转拼音作为 ASCII 目录名（如 `极光夜景` → `10_ji_guang_ye_jing`），与系统前 10 个自带编号彻底隔离。
-- **独立安全存储，不污染相册**：自定义壁纸集保存在 `/data/adb/hyperos4_wallpaper_studio/wallpapers`，不放到 `/sdcard` 下，避免被系统相册扫描或误删，且覆盖升级模块时自动保留所有已上传壁纸。
-- **多形态自适应 UI**：HyperOS 风格折叠大标题 + 悬浮毛玻璃底栏，自动识别平板 / 手机分辨率与机型——平板端以 **16:10 横屏主体**展示壁纸封面与详情网格。
-- **多端元模块双模式适配**：
-  - 安装时自动检测是否已安装元模块；
-  - 支持 **NoMount**、**Hybrid Mount**、**Magic Mount-rs** 等主流 KernelSU 元模块；
-  - 对需要重启生效的元模块自动弹出「重启并应用 / 稍后手动重启」提示。
-- **完整导入导出与无残留卸载**：支持单集 / 全部自定义壁纸集 ZIP 导出、JSON 导出、ZIP 导入，卸载模块时通过 `uninstall.sh` 自动清理全部规则、数据与日志，不留任何残留。
+- **Read-Only System Integration**: Directly reads built-in wallpaper sets from `/product/media/wallpaper/wallpaper_group` without copying, duplicating, or modifying system files.
+- **Automatic `10_`+ Numbering**: Custom wallpaper sets are automatically numbered starting from `10_` (`10_`, `11_`, `12_`…), keeping them cleanly isolated from the system's first 10 built-in slots. Chinese titles are automatically converted to ASCII Pinyin folder names (e.g., `极光夜景` → `10_ji_guang_ye_jing`).
+- **Safe Isolated Storage**: Custom wallpaper sets are stored in `/data/adb/hyperos4_wallpaper_studio/wallpapers` instead of `/sdcard`, preventing Android Gallery/MediaStore clutter or accidental deletion, and preserving all uploaded wallpapers across in-place module upgrades.
+- **Adaptive Tablet & Phone UI**: Features a HyperOS-style collapsing large title header, floating frosted-glass bottom navigation bar, and automatic device/resolution detection—displaying tablet wallpapers in **16:10 landscape** orientation.
+- **Dual-Mode Metamodule Support**:
+  - Automatically checks for an installed metamodule during flashing;
+  - Works seamlessly with **NoMount**, **Hybrid Mount**, and **Magic Mount-rs**;
+  - Automatically prompts to reboot when using boot-time metamodules.
+- **ZIP Import / Export & Clean Uninstall**: Export individual or all custom wallpaper sets to ZIP/JSON, import ZIP packages, and cleanly remove all rules, data, and logs via `uninstall.sh` when uninstalling.
 
 ---
 
-## 支持的元模块
+## Supported Metamodules
 
-| 元模块 | 适配状态 | 工作模式 | 生效方式 |
+| Metamodule | Status | Mode | How Changes Apply |
 |---|---|---|---|
-| **NoMount** | 推荐支持 | `nm module load` 动态 VFS 注入 | 增删壁纸集后点击「应用映射」→「刷新选择器」**免重启生效** |
-| **Hybrid Mount** | 已适配 | 标准 `system/product` 目录挂载 | 同步后**重启设备生效** |
-| **Magic Mount-rs** | 已适配 | 标准 `system/product` 目录挂载 | 同步后**重启设备生效** |
+| **NoMount** | Recommended | Native `nm module load` VFS injection | Tap **Apply Mapping** → **Refresh Picker** (silent cache clear), **no reboot required** |
+| **Hybrid Mount** | Supported | Standard `system/product` mount | Syncs automatically; **reboot required** |
+| **Magic Mount-rs** | Supported | Standard `system/product` mount | Syncs automatically; **reboot required** |
 
 ---
 
-## 安装与升级
+## Installation & Upgrade
 
-### 首次安装
-1. 确保设备已安装 **KernelSU / APatch**（支持模块 WebUI）及上述任意一款**元模块**。
-2. 前往本仓库右侧 **Releases** 下载 `HyperOS_WallKit_v1.0.zip`。
-3. 在管理器中刷入模块并重启，重启后打开模块 WebUI 即可使用。
+### First-Time Installation
+1. Make sure **KernelSU / APatch** (with WebUI support) and one of the supported **metamodules** above are installed.
+2. Download `HyperOS_WallKit_v1.0.zip` from the **Releases** section.
+3. Flash the module in your root manager and reboot, then open the module WebUI.
 
-### 覆盖升级与彻底卸载
-- **升级**：直接覆盖刷入新版本 ZIP 即可（无需先卸载），已上传的自定义壁纸集会自动保留。
-- **卸载**：在管理器中点击卸载并重启，`uninstall.sh` 会自动卸载 NoMount 规则并删除 `/data/adb/hyperos4_wallpaper_studio` 与 `/data/local/tmp/hyperos4_wallpaper_studio.log*`，不留残留。
+### Upgrade & Uninstall
+- **In-Place Upgrade**: Flash the new ZIP directly over the existing module (do **not** uninstall first). All custom wallpaper sets in `/data/adb/hyperos4_wallpaper_studio/wallpapers` are preserved automatically.
+- **Clean Uninstall**: Uninstall the module in your root manager and reboot. `uninstall.sh` automatically unloads NoMount rules and deletes `/data/adb/hyperos4_wallpaper_studio` and `/data/local/tmp/hyperos4_wallpaper_studio.log*`, leaving zero residue.
 
 ---
 
-## 关键路径说明
+## Key Paths
 
-| 项目 | 路径 |
+| Purpose | Path |
 |---|---|
-| 系统自带壁纸组（只读直读） | `/product/media/wallpaper/wallpaper_group/` |
-| 自定义壁纸集存储目录 | `/data/adb/hyperos4_wallpaper_studio/wallpapers/` |
-| 导出 ZIP / JSON / 日志 | `/sdcard/Download/` |
-| 运行日志 | `/data/local/tmp/hyperos4_wallpaper_studio.log` |
+| Built-in System Wallpaper Groups (Read-Only) | `/product/media/wallpaper/wallpaper_group/` |
+| Custom Wallpaper Sets Storage | `/data/adb/hyperos4_wallpaper_studio/wallpapers/` |
+| Exported ZIP / JSON / Logs | `/sdcard/Download/` |
+| Runtime Log | `/data/local/tmp/hyperos4_wallpaper_studio.log` |
 
 ---
 
-## 作者
+## Authors
 
 - **[LiuLiu-QAQ](https://github.com/LiuLiu-QAQ)**
 - **[NoxiousKoala1](https://github.com/NoxiousKoala1)**
 
 ---
 
-## 致谢与开源组件
+## License & Credits
 
-- [pinyin-pro](https://github.com/zh-lx/pinyin-pro) 3.29.5（MIT License），用于离线将中文标题转为 ASCII 拼音目录名。
-- 内置轻量级纯 JavaScript ZIP 打包/解包引擎（`webroot/zip.js`）。
+- This project is licensed under the **[GNU General Public License v3.0 (GPL-3.0)](./LICENSE)**.
+- Uses offline-bundled [pinyin-pro](https://github.com/zh-lx/pinyin-pro) 3.29.5 (MIT License) for Pinyin transliteration and a built-in pure-JavaScript ZIP engine (`webroot/zip.js`).
