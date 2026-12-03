@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/KernelSU-Modules/tools/main/schemas/module.schema.json
+schemaVersion: 1
+id: hyperos4_wallpaper_studio
+name: HyperOS WallKit
+summary: Dynamic wallpaper set manager for HyperOS 4 tablets with WebUI and multi-metamodule support.
+description: README.md
+license: GPL-3.0-only
+homepage: https://github.com/LiuLiu-QAQ/HyperOS_WallKit
+support: https://github.com/LiuLiu-QAQ/HyperOS_WallKit/issues
+tags:
+  - tools
+  - system
+metamodule: false
+authors:
+  - name: LiuLiu-QAQ
+    url: https://github.com/LiuLiu-QAQ
+  - name: NoxiousKoala1
+    url: https://github.com/NoxiousKoala1
