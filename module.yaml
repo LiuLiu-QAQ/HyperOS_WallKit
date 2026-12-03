@@ -10,6 +10,7 @@ support: https://github.com/LiuLiu-QAQ/HyperOS_WallKit/issues
 tags:
   - tools
   - system
+icon: icon.png
 metamodule: false
 authors:
   - name: LiuLiu-QAQ

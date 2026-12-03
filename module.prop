@@ -4,3 +4,4 @@ version=1.0.0
 versionCode=1
 author=LiuLiu-QAQ & NoxiousKoala1
 description=HyperOS4平板壁纸集管理器。适用于平板，需配合元模块与KernelSU使用。
+updateJson=https://raw.githubusercontent.com/LiuLiu-QAQ/HyperOS_WallKit/main/update.json
