@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+  <title>HyperOS WallKit</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- Sticky Compact Header (fades in on scroll like HyperOS / MIUIX) -->
+  <div id="sticky-bar" class="sticky-bar" aria-hidden="true">
+    <div class="sticky-bar-inner">
+      <span id="sticky-title" class="sticky-title">HyperOS WallKit</span>
+      <span id="sticky-health" class="status-chip compact">
+        <span class="status-dot"></span>
+        <span class="status-text">检查中</span>
+      </span>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Collapsing Large Title Header -->
+    <header id="topbar" class="topbar">
+      <div class="topbar-main">
+        <div class="brand">
+          <div class="brand-meta">
+            <span class="brand-badge">HYPEROS WALLKIT</span>
+            <span class="tablet-tag">适用于平板</span>
+          </div>
+          <h1 id="page-title">壁纸集</h1>
+        </div>
+        <div class="topbar-right">
+          <span id="health" class="status-chip">
+            <span class="status-dot"></span>
+            <span class="status-text">检查中</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Quick Action Strip -->
+      <div id="quick-bar" class="quick-bar">
+        <button id="apply-mapping" class="quick-btn primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></svg>
+          <span>应用映射</span>
+        </button>
+        <button class="quick-btn refresh-picker" type="button" title="重启主题与壁纸进程，动态壁纸可能短暂中断">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span>刷新选择器</span>
+        </button>
+        <button id="refresh" class="quick-btn icon-only" type="button" aria-label="刷新列表与状态" title="刷新列表与状态">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </div>
+
+      <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+    </header>
+
+    <!-- Main Panels -->
+    <main class="content">
+      <!-- Library Panel -->
+      <section id="panel-library" class="panel active">
+        <div class="section-head">
+          <div>
+            <div class="group-caption">壁纸库</div>
+            <p id="library-sub" class="section-sub">直读系统壁纸组 · 自定义存储于 /data/adb/hyperos4_wallpaper_studio/wallpapers</p>
+          </div>
+          <button id="library-refresh" class="btn ghost small" type="button">重新扫描</button>
+        </div>
+
+        <div id="library-stats" class="stats-strip hidden">
+          <div class="stat-pill"><span id="stat-total">0</span> 个壁纸集</div>
+          <div class="stat-pill accent"><span id="stat-custom">0</span> 个自定义 (10+)</div>
+          <div class="stat-pill muted"><span id="stat-system">0</span> 个系统自带</div>
+        </div>
+
+        <div id="library" class="library-grid"></div>
+
+        <div id="library-empty" class="empty-state hidden">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          </div>
+          <h3>还没有壁纸集</h3>
+          <p>自定义壁纸集将自动从 <code>10_</code> 开始递增编号，不影响系统自带的前 10 个文件夹。</p>
+          <button class="btn primary" data-goto="create" type="button">创建第一个壁纸集</button>
+        </div>
+      </section>
+
+      <!-- Create Panel -->
+      <section id="panel-create" class="panel">
+        <div class="section-head">
+          <div>
+            <div class="group-caption">基本配置</div>
+            <p class="section-sub">自定义目录从 10_ 开始递增；图片按顺序存为 1.jpg、2.jpg…</p>
+          </div>
+        </div>
+
+        <form id="create-form" class="create-form">
+          <div class="card">
+            <div class="card-title">基本信息</div>
+            <div class="field-group">
+              <label class="field">
+                <span class="field-label">壁纸集标题 <em>*</em></span>
+                <input id="title" class="input" maxlength="60" placeholder="例如：极光夜景" required>
+              </label>
+              <div id="folder-preview" class="folder-preview">
+                <span class="preview-tag">目录预览</span>
+                <code id="folder-preview-text">10_...</code>
+              </div>
+
+              <label class="field">
+                <span class="field-label">副标题</span>
+                <input id="subtitle" class="input" maxlength="80" placeholder="可选，留空显示默认说明">
+              </label>
+
+              <label class="switch-row">
+                <div>
+                  <div class="switch-title">随机切换顺序</div>
+                  <div class="switch-desc">写入 wallpaper_config.json 的 randomOrder 字段</div>
+                </div>
+                <span class="switch">
+                  <input id="random-order" type="checkbox">
+                  <span class="switch-track"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-inline">
+              <div>
+                <div class="card-title">壁纸图片</div>
+                <div id="upload-hint" class="card-desc">支持多选，自动转存高质量 JPEG（最大 4096px）</div>
+              </div>
+              <span id="pending-count" class="count-badge">0 张</span>
+            </div>
+
+            <input id="image-input" class="file-input" type="file" accept="image/*" multiple>
+            <button id="add-images" class="upload-dropzone" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <span>点击选择图片（可多次添加）</span>
+            </button>
+
+            <div id="pending-list" class="pending-list"></div>
+          </div>
+
+          <div class="form-footer">
+            <button id="clear-pending" class="btn ghost" type="button">清空已选</button>
+            <button id="create-group" class="btn primary wide" type="submit">创建壁纸集</button>
+          </div>
+
+          <div id="create-progress" class="progress hidden"><div id="create-progress-bar"></div></div>
+          <pre id="create-log" class="log-box hidden"></pre>
+        </form>
+      </section>
+
+      <!-- Tools Panel -->
+      <section id="panel-tools" class="panel">
+        <div class="section-head">
+          <div>
+            <div class="group-caption">维护与迁移</div>
+            <p class="section-sub">导入或备份自定义壁纸集（独立存于 /data/adb，不污染相册）</p>
+          </div>
+        </div>
+
+        <div class="tool-list">
+          <div class="tool-item">
+            <div class="tool-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            </div>
+            <div class="tool-body">
+              <h3>导入 ZIP 壁纸包</h3>
+              <p>支持本工具导出的 ZIP、含 wallpaper_config.json 的压缩包或纯图片包；自动分配 10_ 起编号。</p>
+              <div class="tool-inline-controls">
+                <input id="import-input" class="file-input" type="file" accept=".zip,application/zip">
+                <button id="pick-zip" class="btn soft small" type="button">选择 ZIP</button>
+                <span id="import-filename" class="file-chosen">未选择文件</span>
+                <button id="import-zip" class="btn primary small" type="button">开始导入</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool-item">
+            <div class="tool-icon indigo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </div>
+            <div class="tool-body">
+              <h3>刷新壁纸选择器</h3>
+              <p>重新应用元模块映射并重启主题与壁纸进程。</p>
+            </div>
+            <button class="btn soft small refresh-picker" type="button">立即刷新</button>
+          </div>
+
+          <div class="tool-item">
+            <div class="tool-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            </div>
+            <div class="tool-body">
+              <h3>导出全部自定义壁纸集</h3>
+              <p>将全部的自定义壁纸集打包为 ZIP 保存至 /sdcard/Download。</p>
+            </div>
+            <button id="export-all" class="btn soft small" type="button">导出全部</button>
+          </div>
+
+          <div class="tool-item">
+            <div class="tool-icon amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            </div>
+            <div class="tool-body">
+              <h3>清理预览缓存</h3>
+              <p>删除 webroot/cache 中的缩略图缓存，不影响任何原图与配置。</p>
+            </div>
+            <button id="clean-cache" class="btn soft small" type="button">清理缓存</button>
+          </div>
+        </div>
+
+        <div id="tool-progress" class="progress hidden"><div id="tool-progress-bar"></div></div>
+        <div id="downloads" class="downloads"></div>
+      </section>
+
+      <!-- Debug Log Panel -->
+      <section id="panel-debug" class="panel">
+        <div class="section-head">
+          <div>
+            <div class="group-caption">调试记录</div>
+            <p class="section-sub">/data/local/tmp/hyperos4_wallpaper_studio.log</p>
+          </div>
+          <div class="head-actions">
+            <button id="debug-refresh" class="btn soft small" type="button">刷新</button>
+            <button id="debug-export" class="btn soft small" type="button">导出</button>
+            <button id="debug-clear" class="btn danger-soft small" type="button">清空</button>
+          </div>
+        </div>
+
+        <pre id="debug-log" class="log-box terminal">（打开日志页后自动加载最近 300 行）</pre>
+        <div id="debug-downloads" class="downloads"></div>
+      </section>
+
+      <!-- About Panel -->
+      <section id="panel-about" class="panel">
+        <div class="about-stack">
+          <!-- Device & System Info Card -->
+          <div class="about-section-label">设备与版本</div>
+          <div class="about-card">
+            <div class="about-kv">
+              <div id="about-device" class="about-kv-val">--</div>
+              <div class="about-kv-key">设备名称</div>
+            </div>
+            <div class="about-kv">
+              <div id="about-android" class="about-kv-val">--</div>
+              <div class="about-kv-key">Android 版本</div>
+            </div>
+            <div class="about-kv">
+              <div id="about-os" class="about-kv-val">--</div>
+              <div class="about-kv-key">OS 版本</div>
+            </div>
+            <div class="about-kv">
+              <div id="about-module-ver" class="about-kv-val">HyperOS WallKit · v1.0.0</div>
+              <div class="about-kv-key">模块版本 · 适用于平板</div>
+            </div>
+            <div class="about-kv">
+              <div id="about-nm-ver" class="about-kv-val">检测中…</div>
+              <div class="about-kv-key">元模块状态（NoMount / Hybrid Mount / Magic Mount-rs）</div>
+            </div>
+          </div>
+
+          <!-- Authors Card (LiuLiu-QAQ first, NoxiousKoala1 second) -->
+          <div class="about-section-label">作者</div>
+          <div class="about-card list-card">
+            <a class="author-row external-link" href="https://github.com/LiuLiu-QAQ" target="_blank" rel="noopener noreferrer">
+              <div class="author-avatar alt" data-fallback="LL">
+                <img src="https://github.com/LiuLiu-QAQ.png?size=128" alt="LiuLiu-QAQ" loading="lazy" onerror="this.remove()">
+                <span>LL</span>
+              </div>
+              <div class="author-info">
+                <div class="author-name">LiuLiu-QAQ</div>
+                <div class="author-handle">@LiuLiu-QAQ · GitHub</div>
+              </div>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+
+            <a class="author-row external-link" href="https://github.com/NoxiousKoala1" target="_blank" rel="noopener noreferrer">
+              <div class="author-avatar" data-fallback="NK">
+                <img src="https://github.com/NoxiousKoala1.png?size=128" alt="NoxiousKoala1" loading="lazy" onerror="this.remove()">
+                <span>NK</span>
+              </div>
+              <div class="author-info">
+                <div class="author-name">NoxiousKoala1</div>
+                <div class="author-handle">@NoxiousKoala1 · GitHub</div>
+              </div>
+              <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+          </div>
+
+          <!-- Architecture & Storage Info Card -->
+          <div class="about-section-label">模块信息</div>
+          <div class="about-card list-card">
+            <div class="about-row">
+              <div class="about-row-main">
+                <div class="about-row-title">适用设备</div>
+                <div class="about-row-sub">适用于平板（支持 NoMount / Hybrid Mount / Magic Mount-rs）</div>
+              </div>
+            </div>
+            <div class="about-row">
+              <div class="about-row-main">
+                <div class="about-row-title">自定义壁纸目录</div>
+                <div class="about-row-sub"><code>/data/adb/hyperos4_wallpaper_studio/wallpapers</code></div>
+              </div>
+            </div>
+            <div class="about-row">
+              <div class="about-row-main">
+                <div class="about-row-title">系统壁纸映射目标</div>
+                <div class="about-row-sub"><code>/product/media/wallpaper/wallpaper_group</code></div>
+              </div>
+            </div>
+            <div class="about-row">
+              <div class="about-row-main">
+                <div class="about-row-title">升级与卸载说明</div>
+                <div class="about-row-sub">直接覆盖刷入新包可完整保留自定义壁纸集；卸载模块时自动清除映射规则与所有残留文件。</div>
+              </div>
+            </div>
+            <div class="about-row">
+              <div class="about-row-main">
+                <div class="about-row-title">开源组件</div>
+                <div class="about-row-sub">pinyin-pro 3.29.5 (MIT) · 内置轻量级纯 JS ZIP 引擎</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Floating Navigation Bar -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <div id="nav-indicator" class="nav-indicator" aria-hidden="true"></div>
+      <button class="tab active" data-tab="library" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/></svg>
+        <span>壁纸集</span>
+      </button>
+      <button class="tab" data-tab="create" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+        <span>新建</span>
+      </button>
+      <button class="tab" data-tab="tools" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
+        <span>工具</span>
+      </button>
+      <button class="tab" data-tab="debug" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+        <span>日志</span>
+      </button>
+      <button class="tab" data-tab="about" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <span>关于</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Detail Bottom Sheet / Modal -->
+  <div id="detail" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <div class="modal-meta-row">
+            <span id="detail-badge" class="origin-badge">自定义</span>
+            <code id="detail-folder" class="folder-code"></code>
+          </div>
+          <h2 id="detail-title"></h2>
+          <p id="detail-sub" class="section-sub"></p>
+        </div>
+        <button id="detail-close" class="icon-btn" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="detail-scroll">
+        <div id="detail-grid" class="detail-grid"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="detail-export" class="btn soft" type="button">导出 ZIP</button>
+        <button id="detail-json" class="btn soft" type="button">导出 JSON</button>
+        <button id="detail-delete" class="btn danger-soft" type="button">删除此集</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reboot Prompt Modal (for boot-time metamodules like Hybrid Mount / Magic Mount-rs) -->
+  <div id="reboot-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reboot-title">
+    <div class="modal-sheet dialog-compact">
+      <div class="dialog-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+      </div>
+      <h2 id="reboot-title" class="dialog-title">需要重启以应用壁纸集</h2>
+      <p id="reboot-desc" class="dialog-desc">当前元模块需在重启后重新挂载目录，壁纸集变更已准备就绪。</p>
+      <div class="dialog-actions">
+        <button id="reboot-later" class="btn soft" type="button">稍后手动重启</button>
+        <button id="reboot-now" class="btn primary" type="button">重启并应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="关闭预览">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img id="lightbox-img" alt="">
+    <div id="lightbox-caption" class="lightbox-caption"></div>
+  </div>
+
+  <script src="./pinyin.js"></script>
+  <script src="./zip.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

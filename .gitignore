@@ -1,0 +1,20 @@
+# WebUI runtime preview cache (keep directory placeholder only)
+webroot/cache/*
+!webroot/cache/.keep
+
+# Build outputs & archives
+dist/
+*.zip
+*.sha256
+
+# Logs & temporary files
+*.log
+*.log.1
+*.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
