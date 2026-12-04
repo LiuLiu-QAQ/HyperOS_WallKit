@@ -105,6 +105,24 @@
     });
   }
 
+  let toastTimer = null;
+
+  function showToast(text, tone) {
+    const toast = $("#toast");
+    if (!toast || !text) return;
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+    toast.textContent = text;
+    toast.dataset.tone = tone || "";
+    toast.classList.remove("hidden");
+    toastTimer = setTimeout(() => {
+      toast.classList.add("hidden");
+      toastTimer = null;
+    }, 3800);
+  }
+
   function setNotice(text, tone) {
     const node = $("#notice");
     if (!text) {
@@ -116,6 +134,7 @@
     node.textContent = text;
     node.dataset.tone = tone || "";
     node.classList.remove("hidden");
+    showToast(text, tone);
   }
 
   function setHealth(text, tone) {
@@ -136,7 +155,13 @@
   function setBusy(value) {
     state.busy = value;
     for (const button of $$("button.btn, button.quick-btn, button.upload-dropzone, button.card-export-btn, button.tile-del")) {
-      if (button.closest("#resolution-modal") || button.closest("#reboot-modal")) continue;
+      if (
+        button.closest("#resolution-modal") ||
+        button.closest("#reboot-modal") ||
+        button.closest("#overwrite-modal")
+      ) {
+        continue;
+      }
       button.disabled = value;
     }
     for (const tab of $$(".tab")) {
@@ -1777,6 +1802,58 @@
     root.append(link);
   }
 
+  let overwriteResolver = null;
+
+  function resolveOverwriteModal(choice) {
+    const modal = $("#overwrite-modal");
+    if (modal) modal.classList.add("hidden");
+    const resolver = overwriteResolver;
+    overwriteResolver = null;
+    if (resolver) resolver(choice || "cancel");
+  }
+
+  function promptOverwrite(path, filename) {
+    const modal = $("#overwrite-modal");
+    const desc = $("#overwrite-desc");
+    const msg = `${path} 已存在同名文件，是否覆盖原文件？`;
+    if (!modal || !desc) {
+      return Promise.resolve(window.confirm(msg) ? "replace" : "cancel");
+    }
+    desc.textContent = `${DOWNLOAD_DIR}/${filename} 已存在，请选择覆盖原文件或另存为带时间戳的新文件：`;
+    modal.classList.remove("hidden");
+    return new Promise((resolve) => {
+      overwriteResolver = resolve;
+    });
+  }
+
+  async function resolveExportTarget(dir, baseName) {
+    const fullPath = `${dir}/${baseName}`;
+    const exists = await pathExists(fullPath);
+    if (!exists) {
+      return { name: baseName, path: fullPath, cancelled: false };
+    }
+    const choice = await promptOverwrite(fullPath, baseName);
+    if (choice === "cancel") {
+      return { name: baseName, path: fullPath, cancelled: true };
+    }
+    if (choice === "rename") {
+      const dot = baseName.lastIndexOf(".");
+      const stem = dot > 0 ? baseName.slice(0, dot) : baseName;
+      const ext = dot > 0 ? baseName.slice(dot) : "";
+      const newName = `${stem}_${timestamp()}${ext}`;
+      return { name: newName, path: `${dir}/${newName}`, cancelled: false };
+    }
+    return { name: baseName, path: fullPath, cancelled: false };
+  }
+
+  function setExportProgress(value) {
+    setProgress("#tool-progress", value);
+    const detailOpen = !$("#detail").classList.contains("hidden");
+    if (detailOpen || value === null) {
+      setProgress("#detail-progress", value);
+    }
+  }
+
   async function exportGroups(groups) {
     if (state.busy) return;
     if (!groups.length) {
@@ -1790,9 +1867,19 @@
     setBusy(true);
     setNotice("");
     $("#downloads").replaceChildren();
-    setProgress("#tool-progress", 0);
+    setExportProgress(0);
     const lines = [];
     try {
+      const defaultName =
+        groups.length === 1
+          ? `${groups[0].name}.zip`
+          : `HyperOS_WallKit_${timestamp()}.zip`;
+      const target = await resolveExportTarget(DOWNLOAD_DIR, defaultName);
+      if (target.cancelled) {
+        setNotice("已取消导出。");
+        return;
+      }
+
       const files = [];
       const totalImages = groups.reduce((sum, group) => sum + group.images.length, 0);
       let done = 0;
@@ -1800,54 +1887,52 @@
         lines.push(`导出 ${group.name}`);
         const groupFiles = await collectGroupFiles(group, (current) => {
           done += 1;
-          setProgress(
-            "#tool-progress",
-            totalImages ? (done / totalImages) * 85 : 50
-          );
+          setExportProgress(totalImages ? (done / totalImages) * 85 : 50);
         });
         files.push(...groupFiles);
       }
-      setProgress("#tool-progress", 90);
+      setExportProgress(90);
       const zipBytes = Zip.createZip(files);
-      const name =
-        groups.length === 1
-          ? `${groups[0].name}.zip`
-          : `HyperOS_WallKit_${timestamp()}.zip`;
-      const path = `${DOWNLOAD_DIR}/${name}`;
-      await writeBase64(path, await bytesToBase64(zipBytes), (ratio) => {
-        setProgress("#tool-progress", 90 + ratio * 9);
+      await writeBase64(target.path, await bytesToBase64(zipBytes), (ratio) => {
+        setExportProgress(90 + ratio * 9);
       });
-      setProgress("#tool-progress", 100);
-      lines.push(`已写入 ${path}`);
-      showDownload(new Blob([zipBytes], { type: "application/zip" }), name);
-      setNotice(`导出完成：${path}`, "ok");
-      studioLog("INFO", `export zip -> ${path}`);
+      setExportProgress(100);
+      lines.push(`已写入 ${target.path}`);
+      showDownload(new Blob([zipBytes], { type: "application/zip" }), target.name);
+      setNotice(`导出成功：${target.path}`, "ok");
+      studioLog("INFO", `export zip -> ${target.path}`);
     } catch (error) {
       studioLog("ERROR", `export failed: ${error.stack || error.message}`);
       lines.push(`ERROR: ${error.message}`);
-      setNotice(`导出失败：${error.message}`);
+      setNotice(`导出失败：${error.message}`, "bad");
     } finally {
       setBusy(false);
-      setTimeout(() => setProgress("#tool-progress", null), 1200);
+      setTimeout(() => setExportProgress(null), 1200);
     }
   }
 
   async function exportJson(group) {
-    if (!group) return;
+    if (!group || state.busy) return;
     studioLog("INFO", `export json: ${group.name}`);
+    setBusy(true);
     try {
+      const target = await resolveExportTarget(DOWNLOAD_DIR, `${group.name}.json`);
+      if (target.cancelled) {
+        setNotice("已取消导出 JSON。");
+        return;
+      }
       const baseDir = group.dir || groupDir(group.name);
       const text = await readText(`${baseDir}/wallpaper_config.json`);
-      const name = `${group.name}.json`;
-      const path = `${DOWNLOAD_DIR}/${name}`;
       $("#downloads").replaceChildren();
-      await writeText(path, text);
-      showDownload(new Blob([text], { type: "application/json" }), name);
-      setNotice(`JSON 已导出：${path}`, "ok");
-      studioLog("INFO", `export json -> ${path}`);
+      await writeText(target.path, text);
+      showDownload(new Blob([text], { type: "application/json" }), target.name);
+      setNotice(`JSON 导出成功：${target.path}`, "ok");
+      studioLog("INFO", `export json -> ${target.path}`);
     } catch (error) {
       studioLog("ERROR", `export json failed: ${error.stack || error.message}`);
-      setNotice(`导出 JSON 失败：${error.message}`);
+      setNotice(`导出 JSON 失败：${error.message}`, "bad");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -2418,6 +2503,12 @@
     $("#resolution-modal").addEventListener("click", (event) => {
       if (event.target === $("#resolution-modal")) resolveResolutionModal("cancel");
     });
+    $("#overwrite-replace").addEventListener("click", () => resolveOverwriteModal("replace"));
+    $("#overwrite-rename").addEventListener("click", () => resolveOverwriteModal("rename"));
+    $("#overwrite-cancel").addEventListener("click", () => resolveOverwriteModal("cancel"));
+    $("#overwrite-modal").addEventListener("click", (event) => {
+      if (event.target === $("#overwrite-modal")) resolveOverwriteModal("cancel");
+    });
     for (const link of $$(".external-link")) {
       link.addEventListener("click", (event) => {
         if (!bridge) return;
@@ -2436,6 +2527,7 @@
         closeDetail();
         closeRebootModal();
         resolveResolutionModal("cancel");
+        resolveOverwriteModal("cancel");
       }
     });
   }

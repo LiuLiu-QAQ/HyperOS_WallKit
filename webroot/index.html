@@ -7,9 +7,12 @@
   <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
   <title>HyperOS WallKit</title>
-  <link rel="stylesheet" href="./style.css?v=1.0.1-4">
+  <link rel="stylesheet" href="./style.css?v=1.0.1-5">
 </head>
 <body>
+  <!-- Floating Toast (visible above modals & sheets) -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
   <!-- Sticky Compact Header (fades in on scroll like HyperOS / MIUIX) -->
   <div id="sticky-bar" class="sticky-bar" aria-hidden="true">
     <div class="sticky-bar-inner">
@@ -396,7 +399,7 @@
   </div>
 
   <!-- Reboot Prompt Modal (for boot-time metamodules like Hybrid Mount / Magic Mount-rs) -->
-  <div id="reboot-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reboot-title">
+  <div id="reboot-modal" class="modal modal-top hidden" role="dialog" aria-modal="true" aria-labelledby="reboot-title">
     <div class="modal-sheet dialog-compact">
       <div class="dialog-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
@@ -411,7 +414,7 @@
   </div>
 
   <!-- Resolution Mismatch Prompt Modal -->
-  <div id="resolution-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resolution-title">
+  <div id="resolution-modal" class="modal modal-top hidden" role="dialog" aria-modal="true" aria-labelledby="resolution-title">
     <div class="modal-sheet dialog-compact">
       <div class="dialog-icon warn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
@@ -428,6 +431,24 @@
     </div>
   </div>
 
+  <!-- Export Overwrite Confirmation Modal -->
+  <div id="overwrite-modal" class="modal modal-top hidden" role="dialog" aria-modal="true" aria-labelledby="overwrite-title">
+    <div class="modal-sheet dialog-compact">
+      <div class="dialog-icon warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" x2="12" y1="12" y2="16"/><line x1="12" x2="12.01" y1="19" y2="19"/></svg>
+      </div>
+      <h2 id="overwrite-title" class="dialog-title">目标文件已存在</h2>
+      <p id="overwrite-desc" class="dialog-desc">下载目录中已存在同名文件，是否覆盖？</p>
+      <div class="dialog-actions stacked">
+        <button id="overwrite-replace" class="btn primary" type="button">覆盖原文件</button>
+        <div class="dialog-actions-row">
+          <button id="overwrite-cancel" class="btn soft" type="button">取消导出</button>
+          <button id="overwrite-rename" class="btn soft" type="button">另存为新文件</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Fullscreen Lightbox -->
   <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
     <button id="lightbox-close" class="lightbox-close" type="button" aria-label="关闭预览">
@@ -438,7 +459,7 @@
   </div>
 
   <script src="./pinyin.js"></script>
-  <script src="./zip.js?v=1.0.1-4"></script>
-  <script src="./app.js?v=1.0.1-4"></script>
+  <script src="./zip.js?v=1.0.1-5"></script>
+  <script src="./app.js?v=1.0.1-5"></script>
 </body>
 </html>

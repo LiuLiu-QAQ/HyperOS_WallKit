@@ -1642,6 +1642,10 @@ code {
   animation: fadeIn 0.18s ease;
 }
 
+.modal.modal-top {
+  z-index: 75;
+}
+
 @media (min-width: 680px) {
   .modal {
     align-items: center;
@@ -1967,4 +1971,55 @@ code {
   color: rgba(255, 255, 255, 0.85);
   font-size: 13px;
   font-weight: 500;
+}
+
+/* Floating Toast (always visible above modals) */
+.toast {
+  position: fixed;
+  top: max(18px, calc(env(safe-area-inset-top) + 12px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  max-width: min(92vw, 460px);
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: rgba(24, 28, 36, 0.92);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+  animation: toastIn 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  word-break: break-all;
+}
+
+.toast[data-tone="ok"] {
+  background: rgba(16, 128, 72, 0.94);
+  border-color: rgba(134, 239, 172, 0.28);
+}
+
+.toast[data-tone="warn"] {
+  background: rgba(180, 96, 12, 0.94);
+  border-color: rgba(253, 224, 71, 0.28);
+}
+
+.toast[data-tone="bad"] {
+  background: rgba(200, 38, 46, 0.94);
+  border-color: rgba(252, 165, 165, 0.28);
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
 }
