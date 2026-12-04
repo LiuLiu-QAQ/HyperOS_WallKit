@@ -1078,6 +1078,7 @@
     let phone = 0;
     let square = 0;
     let unknown = 0;
+    const matched = [];
     const mismatched = [];
     for (const item of items) {
       const kind = item.kind || classifyWallpaper(item.width, item.height);
@@ -1087,9 +1088,11 @@
       else unknown += 1;
       if (isWallpaperMismatched(kind)) {
         mismatched.push(item);
+      } else {
+        matched.push(item);
       }
     }
-    return { total: items.length, tablet, phone, square, unknown, mismatched };
+    return { total: items.length, tablet, phone, square, unknown, matched, mismatched };
   }
 
   function describeWallpaperTypes(analysis) {
@@ -1101,12 +1104,12 @@
     return parts.join("、");
   }
 
-  function resolveResolutionModal(accepted) {
+  function resolveResolutionModal(choice) {
     const modal = $("#resolution-modal");
     if (modal) modal.classList.add("hidden");
     const resolver = resolutionResolver;
     resolutionResolver = null;
-    if (resolver) resolver(Boolean(accepted));
+    if (resolver) resolver(choice || "cancel");
   }
 
   function promptResolutionMismatch(analysis, sourceLabel) {
@@ -1116,23 +1119,43 @@
       sample && sample.width && sample.height
         ? `${sample.width}×${sample.height}`
         : "";
-    const count = analysis.mismatched.length;
+    const mismatchCount = analysis.mismatched.length;
+    const matchedCount = analysis.matched.length;
     const targetDevice = isTablet ? "平板" : "手机";
     const detectedType = isTablet ? "手机壁纸（竖屏" : "平板壁纸（横屏";
     const detail = sampleRes ? `${detectedType}，如 ${sampleRes}）` : `${detectedType}）`;
 
     const titleText = `当前分辨率并不适配${targetDevice}`;
-    const descText = `检测到${sourceLabel}包含 ${count} 张${detail}，当前分辨率并不适配${targetDevice}，是否继续导入？`;
+    const descText =
+      matchedCount > 0
+        ? `检测到${sourceLabel}包含 ${mismatchCount} 张${detail}和 ${matchedCount} 张适配${targetDevice}的壁纸，不适配的图片在${targetDevice}上显示比例可能不佳，请选择导入方式：`
+        : `检测到${sourceLabel}包含 ${mismatchCount} 张${detail}，当前分辨率并不适配${targetDevice}，是否继续导入？`;
 
     const modal = $("#resolution-modal");
     const titleNode = $("#resolution-title");
     const descNode = $("#resolution-desc");
+    const matchedBtn = $("#resolution-matched");
+    const confirmBtn = $("#resolution-confirm");
     if (!modal || !titleNode || !descNode) {
-      return Promise.resolve(window.confirm(`${titleText}\n\n${descText}`));
+      return Promise.resolve(
+        window.confirm(`${titleText}\n\n${descText}`) ? "all" : "cancel"
+      );
     }
 
     titleNode.textContent = titleText;
     descNode.textContent = descText;
+    if (matchedBtn) {
+      if (matchedCount > 0) {
+        matchedBtn.textContent = `仅导入匹配壁纸（${matchedCount} 张）`;
+        matchedBtn.classList.remove("hidden");
+      } else {
+        matchedBtn.classList.add("hidden");
+      }
+    }
+    if (confirmBtn) {
+      confirmBtn.textContent = matchedCount > 0 ? "全部导入" : "继续导入";
+      confirmBtn.className = matchedCount > 0 ? "btn soft" : "btn primary";
+    }
     modal.classList.remove("hidden");
 
     return new Promise((resolve) => {
@@ -1173,24 +1196,41 @@
     if (!incoming.length) return;
 
     const analysis = analyzeWallpapers(incoming);
+    let toAdd = incoming;
+    let choice = "all";
     if (analysis.mismatched.length > 0) {
-      const proceed = await promptResolutionMismatch(analysis, "所选图片");
-      if (!proceed) {
+      choice = await promptResolutionMismatch(analysis, "所选图片");
+      if (choice === "cancel") {
         for (const item of incoming) {
           URL.revokeObjectURL(item.previewUrl);
         }
         setNotice("已取消导入不适配的壁纸。");
         return;
       }
+      if (choice === "matched") {
+        for (const item of analysis.mismatched) {
+          URL.revokeObjectURL(item.previewUrl);
+        }
+        toAdd = analysis.matched;
+      }
     }
 
-    state.pending.push(...incoming);
+    if (!toAdd.length) {
+      setNotice("没有匹配当前设备分辨率的壁纸可导入。");
+      return;
+    }
+
+    state.pending.push(...toAdd);
     renderPending();
-    const summary = describeWallpaperTypes(analysis);
-    if (analysis.mismatched.length > 0) {
-      setNotice(`已继续导入：${summary}。`, "warn");
+    if (choice === "matched") {
+      setNotice(
+        `已仅导入 ${toAdd.length} 张适配壁纸（已跳过 ${analysis.mismatched.length} 张不适配）。`,
+        "ok"
+      );
+    } else if (analysis.mismatched.length > 0) {
+      setNotice(`已全部导入：${describeWallpaperTypes(analysis)}。`, "warn");
     } else {
-      setNotice(`已识别并添加：${summary}。`, "ok");
+      setNotice(`已识别并添加：${describeWallpaperTypes(analysis)}。`, "ok");
     }
   }
 
@@ -1690,12 +1730,20 @@
         }
       }
       const zipAnalysis = analyzeWallpapers(zipImages);
+      let zipImportChoice = "all";
+      const excludedZipNames = new Set();
       if (zipAnalysis.mismatched.length > 0) {
-        const proceed = await promptResolutionMismatch(zipAnalysis, "ZIP 壁纸包");
-        if (!proceed) {
+        zipImportChoice = await promptResolutionMismatch(zipAnalysis, "ZIP 壁纸包");
+        if (zipImportChoice === "cancel") {
           setNotice("已取消导入 ZIP 壁纸包。");
           studioLog("INFO", `zip import cancelled by user due to resolution mismatch: ${file.name}`);
           return;
+        }
+        if (zipImportChoice === "matched") {
+          for (const item of zipAnalysis.mismatched) {
+            excludedZipNames.add(item.name);
+          }
+          studioLog("INFO", `zip import matched-only: skipping ${excludedZipNames.size} mismatched image(s)`);
         }
       }
 
@@ -1759,6 +1807,7 @@
         const written = new Set();
         for (const entry of groupEntries) {
           if (entry.rel === "wallpaper_config.json") continue;
+          if (excludedZipNames.has(entry.name)) continue;
           const rel = normalizeRel(entry.rel);
           if (!rel) continue;
           await writeBase64(`${targetDir}/${rel}`, await bytesToBase64(entry.data));
@@ -1824,9 +1873,12 @@
       await loadGroups();
       await refreshStatus();
       switchTab("library");
-      const zipTypeNote = zipImages.length
-        ? `（识别为 ${describeWallpaperTypes(zipAnalysis)}）`
-        : "";
+      const zipTypeNote =
+        zipImportChoice === "matched"
+          ? `（仅导入适配壁纸，已跳过 ${excludedZipNames.size} 张不适配）`
+          : zipImages.length
+          ? `（识别为 ${describeWallpaperTypes(zipAnalysis)}）`
+          : "";
       const needsReboot =
         mapped.stdout.includes("Reboot to apply") || state.metaMode === "metamodule";
       if (needsReboot) {
@@ -2102,10 +2154,11 @@
     $("#reboot-modal").addEventListener("click", (event) => {
       if (event.target === $("#reboot-modal")) closeRebootModal();
     });
-    $("#resolution-cancel").addEventListener("click", () => resolveResolutionModal(false));
-    $("#resolution-confirm").addEventListener("click", () => resolveResolutionModal(true));
+    $("#resolution-matched").addEventListener("click", () => resolveResolutionModal("matched"));
+    $("#resolution-cancel").addEventListener("click", () => resolveResolutionModal("cancel"));
+    $("#resolution-confirm").addEventListener("click", () => resolveResolutionModal("all"));
     $("#resolution-modal").addEventListener("click", (event) => {
-      if (event.target === $("#resolution-modal")) resolveResolutionModal(false);
+      if (event.target === $("#resolution-modal")) resolveResolutionModal("cancel");
     });
     for (const link of $$(".external-link")) {
       link.addEventListener("click", (event) => {
@@ -2124,7 +2177,7 @@
         closeLightbox();
         closeDetail();
         closeRebootModal();
-        resolveResolutionModal(false);
+        resolveResolutionModal("cancel");
       }
     });
   }

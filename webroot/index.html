@@ -415,9 +415,12 @@
       </div>
       <h2 id="resolution-title" class="dialog-title">壁纸分辨率不适配</h2>
       <p id="resolution-desc" class="dialog-desc">当前分辨率与设备形态不匹配，是否继续导入？</p>
-      <div class="dialog-actions">
-        <button id="resolution-cancel" class="btn soft" type="button">取消导入</button>
-        <button id="resolution-confirm" class="btn primary" type="button">继续导入</button>
+      <div class="dialog-actions stacked">
+        <button id="resolution-matched" class="btn primary hidden" type="button">仅导入匹配壁纸</button>
+        <div class="dialog-actions-row">
+          <button id="resolution-cancel" class="btn soft" type="button">取消导入</button>
+          <button id="resolution-confirm" class="btn primary" type="button">继续导入</button>
+        </div>
       </div>
     </div>
   </div>

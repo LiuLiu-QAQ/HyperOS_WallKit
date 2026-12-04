@@ -1848,7 +1848,19 @@ code {
   margin-top: 20px;
 }
 
-.dialog-actions .btn {
+.dialog-actions.stacked {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.dialog-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dialog-actions .btn,
+.dialog-actions-row .btn {
   flex: 1;
 }
 

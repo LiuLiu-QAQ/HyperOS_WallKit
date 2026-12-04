@@ -2,7 +2,7 @@
 
 ## v1.0.1 (2)
 - Expanded official support to both **HyperOS 4 phones and tablets**; removed tablet-only labels across `module.prop`, WebUI, installer output, and documentation.
-- Added automatic **wallpaper resolution orientation detection** when selecting images or importing ZIP packages: identifies phone (portrait), tablet (landscape), or square wallpapers, labels them in the pending list, and prompts for confirmation when imported wallpapers do not match the current device form factor.
+- Added automatic **wallpaper resolution orientation detection** when selecting images or importing ZIP packages: identifies phone (portrait), tablet (landscape), or square wallpapers, labels them in the pending list, and prompts with **Import Matched Only**, **Import All**, or **Cancel** when mismatched wallpapers are detected.
 - Embedded author avatars locally (`webroot/avatars/`) so the About page displays avatars completely offline without requiring GitHub network access.
 
 ## v1.0.0 (1)
