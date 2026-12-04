@@ -6,7 +6,7 @@
 
 > HyperOS 4 动态壁纸集管理器（KernelSU / APatch WebUI 模块），支持手机与平板，兼容 **NoMount** / **Hybrid Mount** / **Magic Mount-rs** 元模块。
 
-[![Version](https://img.shields.io/badge/version-1.0.1-3482ff?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/version-1.1.0-3482ff?style=flat-square)](#)
 [![Target](https://img.shields.io/badge/device-HyperOS%204-0d9488?style=flat-square)](#)
 [![Root](https://img.shields.io/badge/Root-KernelSU%20%2F%20APatch-6366f1?style=flat-square)](#)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](./LICENSE)
@@ -41,7 +41,7 @@
 
 ### 首次安装
 1. 确保设备已安装 **KernelSU / APatch**（支持模块 WebUI）及上述任意一款**元模块**。
-2. 前往本仓库右侧 **Releases** 下载 `HyperOS_WallKit_v1.0.1.zip`。
+2. 前往本仓库右侧 **Releases** 下载 `HyperOS_WallKit_v1.1.0.zip`。
 3. 在管理器中刷入模块并重启，重启后打开模块 WebUI 即可使用。
 
 ### 覆盖升级与彻底卸载

@@ -6,7 +6,7 @@
 
 > A dynamic wallpaper set manager for **HyperOS 4 Phones & Tablets** (KernelSU / APatch WebUI module), compatible with **NoMount**, **Hybrid Mount**, and **Magic Mount-rs** metamodules.
 
-[![Version](https://img.shields.io/badge/version-1.0.1-3482ff?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/version-1.1.0-3482ff?style=flat-square)](#)
 [![Device](https://img.shields.io/badge/device-HyperOS%204-0d9488?style=flat-square)](#)
 [![Root](https://img.shields.io/badge/Root-KernelSU%20%2F%20APatch-6366f1?style=flat-square)](#)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](./LICENSE)
@@ -41,7 +41,7 @@
 
 ### First-Time Installation
 1. Make sure **KernelSU / APatch** (with WebUI support) and one of the supported **metamodules** above are installed.
-2. Download `HyperOS_WallKit_v1.0.1.zip` from the **Releases** section.
+2. Download `HyperOS_WallKit_v1.1.0.zip` from the **Releases** section.
 3. Flash the module in your root manager and reboot, then open the module WebUI.
 
 ### Upgrade & Uninstall
