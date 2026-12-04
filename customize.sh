@@ -110,7 +110,7 @@ if [ -d "$CUSTOM_DIR" ]; then
     chcon -R u:object_r:system_file:s0 "$CUSTOM_DIR" "$STAGE_DIR" 2>/dev/null || true
 fi
 
-ui_print "- HyperOS WallKit（适用于平板）"
+ui_print "- HyperOS WallKit（支持手机与平板）"
 ui_print "- 自定义壁纸集存储于：$CUSTOM_DIR"
 ui_print "- 覆盖升级将自动保留已有自定义壁纸集"
 ui_print "- 安装完毕！"

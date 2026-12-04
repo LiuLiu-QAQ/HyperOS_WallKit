@@ -4,10 +4,10 @@
   <strong>English</strong> | <a href="./README_zh-CN.md">简体中文</a>
 </p>
 
-> A dynamic wallpaper set manager for **HyperOS 4 Tablets** (KernelSU / APatch WebUI module), compatible with **NoMount**, **Hybrid Mount**, and **Magic Mount-rs** metamodules.
+> A dynamic wallpaper set manager for **HyperOS 4 Phones & Tablets** (KernelSU / APatch WebUI module), compatible with **NoMount**, **Hybrid Mount**, and **Magic Mount-rs** metamodules.
 
-[![Version](https://img.shields.io/badge/version-1.0.0-3482ff?style=flat-square)](#)
-[![Device](https://img.shields.io/badge/device-HyperOS%20Tablet-0d9488?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/version-1.0.1-3482ff?style=flat-square)](#)
+[![Device](https://img.shields.io/badge/device-HyperOS%204-0d9488?style=flat-square)](#)
 [![Root](https://img.shields.io/badge/Root-KernelSU%20%2F%20APatch-6366f1?style=flat-square)](#)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](./LICENSE)
 
@@ -18,7 +18,7 @@
 - **Read-Only System Integration**: Directly reads built-in wallpaper sets from `/product/media/wallpaper/wallpaper_group` without copying, duplicating, or modifying system files.
 - **Automatic `10_`+ Numbering**: Custom wallpaper sets are automatically numbered starting from `10_` (`10_`, `11_`, `12_`…), keeping them cleanly isolated from the system's first 10 built-in slots. Chinese titles are automatically converted to ASCII Pinyin folder names (e.g., `极光夜景` → `10_ji_guang_ye_jing`).
 - **Safe Isolated Storage**: Custom wallpaper sets are stored in `/data/adb/hyperos_wallkit/wallpapers` instead of `/sdcard`, preventing Android Gallery/MediaStore clutter or accidental deletion, and preserving all uploaded wallpapers across in-place module upgrades.
-- **Adaptive Tablet & Phone UI**: Features a HyperOS-style collapsing large title header, floating frosted-glass bottom navigation bar, and automatic device/resolution detection—displaying tablet wallpapers in **16:10 landscape** orientation.
+- **Adaptive Phone & Tablet UI + Resolution Check**: Features a HyperOS-style collapsing large title header, floating frosted-glass bottom navigation bar, automatic device form-factor detection (16:10 landscape layout on tablets, portrait layout on phones), and automatic wallpaper resolution orientation checks with a confirmation prompt when importing mismatched phone/tablet wallpapers.
 - **Dual-Mode Metamodule Support**:
   - Automatically checks for an installed metamodule during flashing;
   - Works seamlessly with **NoMount**, **Hybrid Mount**, and **Magic Mount-rs**;
@@ -41,7 +41,7 @@
 
 ### First-Time Installation
 1. Make sure **KernelSU / APatch** (with WebUI support) and one of the supported **metamodules** above are installed.
-2. Download `HyperOS_WallKit_v1.0.0.zip` from the **Releases** section.
+2. Download `HyperOS_WallKit_v1.0.1.zip` from the **Releases** section.
 3. Flash the module in your root manager and reboot, then open the module WebUI.
 
 ### Upgrade & Uninstall

@@ -2,7 +2,7 @@
 schemaVersion: 1
 id: hyperos_wallkit
 name: HyperOS WallKit
-summary: Dynamic wallpaper set manager for HyperOS 4 tablets with WebUI and multi-metamodule support.
+summary: Dynamic wallpaper set manager for HyperOS 4 phones & tablets with WebUI and multi-metamodule support.
 description: README.md
 license: GPL-3.0-only
 homepage: https://github.com/LiuLiu-QAQ/HyperOS_WallKit

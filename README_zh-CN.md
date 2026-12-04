@@ -4,10 +4,10 @@
   <a href="./README.md">English</a> | <strong>简体中文</strong>
 </p>
 
-> HyperOS 4 平板壁纸集管理器（KernelSU / APatch WebUI 模块），适用于平板，支持 **NoMount** / **Hybrid Mount** / **Magic Mount-rs** 元模块。
+> HyperOS 4 动态壁纸集管理器（KernelSU / APatch WebUI 模块），支持手机与平板，兼容 **NoMount** / **Hybrid Mount** / **Magic Mount-rs** 元模块。
 
-[![Version](https://img.shields.io/badge/version-1.0.0-3482ff?style=flat-square)](#)
-[![Target](https://img.shields.io/badge/device-HyperOS%20Tablet-0d9488?style=flat-square)](#)
+[![Version](https://img.shields.io/badge/version-1.0.1-3482ff?style=flat-square)](#)
+[![Target](https://img.shields.io/badge/device-HyperOS%204-0d9488?style=flat-square)](#)
 [![Root](https://img.shields.io/badge/Root-KernelSU%20%2F%20APatch-6366f1?style=flat-square)](#)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat-square)](./LICENSE)
 
@@ -18,7 +18,7 @@
 - **系统直读，零修改、零重复写入**：直接只读扫描 `/product/media/wallpaper/wallpaper_group` 中的系统自带壁纸组并展示，保护系统原生壁纸不被误删或改写。
 - **自定义壁纸集自动从 `10_` 递增**：自定义目录统一以 `10_`、`11_`、`12_`……递增编号，中文标题自动转拼音作为 ASCII 目录名（如 `极光夜景` → `10_ji_guang_ye_jing`），与系统前 10 个自带编号彻底隔离。
 - **独立安全存储，不污染相册**：自定义壁纸集保存在 `/data/adb/hyperos_wallkit/wallpapers`，不放到 `/sdcard` 下，避免被系统相册扫描或误删，且覆盖升级模块时自动保留所有已上传壁纸。
-- **多形态自适应 UI**：HyperOS 风格折叠大标题 + 悬浮毛玻璃底栏，自动识别平板 / 手机分辨率与机型——平板端以 **16:10 横屏主体**展示壁纸封面与详情网格。
+- **手机与平板自适应 UI 及分辨率检测**：HyperOS 风格折叠大标题 + 悬浮毛玻璃底栏，自动识别手机 / 平板形态并切换对应展示比例；导入壁纸或 ZIP 时自动识别壁纸分辨率（横屏平板 / 竖屏手机），分辨率与当前设备不适配时弹窗提示确认。
 - **多端元模块双模式适配**：
   - 安装时自动检测是否已安装元模块；
   - 支持 **NoMount**、**Hybrid Mount**、**Magic Mount-rs** 等主流 KernelSU 元模块；
@@ -41,7 +41,7 @@
 
 ### 首次安装
 1. 确保设备已安装 **KernelSU / APatch**（支持模块 WebUI）及上述任意一款**元模块**。
-2. 前往本仓库右侧 **Releases** 下载 `HyperOS_WallKit_v1.0.0.zip`。
+2. 前往本仓库右侧 **Releases** 下载 `HyperOS_WallKit_v1.0.1.zip`。
 3. 在管理器中刷入模块并重启，重启后打开模块 WebUI 即可使用。
 
 ### 覆盖升级与彻底卸载

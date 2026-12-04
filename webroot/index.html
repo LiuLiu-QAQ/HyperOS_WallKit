@@ -28,7 +28,6 @@
         <div class="brand">
           <div class="brand-meta">
             <span class="brand-badge">HYPEROS WALLKIT</span>
-            <span class="tablet-tag">适用于平板</span>
           </div>
           <h1 id="page-title">壁纸集</h1>
         </div>
@@ -257,8 +256,8 @@
               <div class="about-kv-key">OS 版本</div>
             </div>
             <div class="about-kv">
-              <div id="about-module-ver" class="about-kv-val">HyperOS WallKit · v1.0.0</div>
-              <div class="about-kv-key">模块版本 · 适用于平板</div>
+              <div id="about-module-ver" class="about-kv-val">HyperOS WallKit · v1.0.1</div>
+              <div class="about-kv-key">模块版本</div>
             </div>
             <div class="about-kv">
               <div id="about-nm-ver" class="about-kv-val">检测中…</div>
@@ -271,7 +270,7 @@
           <div class="about-card list-card">
             <a class="author-row external-link" href="https://github.com/LiuLiu-QAQ" target="_blank" rel="noopener noreferrer">
               <div class="author-avatar alt" data-fallback="LL">
-                <img src="https://github.com/LiuLiu-QAQ.png?size=128" alt="LiuLiu-QAQ" loading="lazy" onerror="this.remove()">
+                <img src="./avatars/liuliu.jpg" alt="LiuLiu-QAQ" loading="lazy" onerror="this.remove()">
                 <span>LL</span>
               </div>
               <div class="author-info">
@@ -283,7 +282,7 @@
 
             <a class="author-row external-link" href="https://github.com/NoxiousKoala1" target="_blank" rel="noopener noreferrer">
               <div class="author-avatar" data-fallback="NK">
-                <img src="https://github.com/NoxiousKoala1.png?size=128" alt="NoxiousKoala1" loading="lazy" onerror="this.remove()">
+                <img src="./avatars/noxiouskoala1.png" alt="NoxiousKoala1" loading="lazy" onerror="this.remove()">
                 <span>NK</span>
               </div>
               <div class="author-info">
@@ -300,7 +299,7 @@
             <div class="about-row">
               <div class="about-row-main">
                 <div class="about-row-title">适用设备</div>
-                <div class="about-row-sub">适用于平板（支持 NoMount / Hybrid Mount / Magic Mount-rs）</div>
+                <div class="about-row-sub">HyperOS 4 手机与平板（支持 NoMount / Hybrid Mount / Magic Mount-rs）</div>
               </div>
             </div>
             <div class="about-row">
@@ -404,6 +403,21 @@
       <div class="dialog-actions">
         <button id="reboot-later" class="btn soft" type="button">稍后手动重启</button>
         <button id="reboot-now" class="btn primary" type="button">重启并应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resolution Mismatch Prompt Modal -->
+  <div id="resolution-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resolution-title">
+    <div class="modal-sheet dialog-compact">
+      <div class="dialog-icon warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      </div>
+      <h2 id="resolution-title" class="dialog-title">壁纸分辨率不适配</h2>
+      <p id="resolution-desc" class="dialog-desc">当前分辨率与设备形态不匹配，是否继续导入？</p>
+      <div class="dialog-actions">
+        <button id="resolution-cancel" class="btn soft" type="button">取消导入</button>
+        <button id="resolution-confirm" class="btn primary" type="button">继续导入</button>
       </div>
     </div>
   </div>

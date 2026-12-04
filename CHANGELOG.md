@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.1 (2)
+- Expanded official support to both **HyperOS 4 phones and tablets**; removed tablet-only labels across `module.prop`, WebUI, installer output, and documentation.
+- Added automatic **wallpaper resolution orientation detection** when selecting images or importing ZIP packages: identifies phone (portrait), tablet (landscape), or square wallpapers, labels them in the pending list, and prompts for confirmation when imported wallpapers do not match the current device form factor.
+- Embedded author avatars locally (`webroot/avatars/`) so the About page displays avatars completely offline without requiring GitHub network access.
+
 ## v1.0.0 (1)
 - Initial release of **HyperOS WallKit** for HyperOS 4 tablets.
 - Read-only system wallpaper group integration (`/product/media/wallpaper/wallpaper_group`) without duplicating or modifying system files.
