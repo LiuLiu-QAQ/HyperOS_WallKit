@@ -135,7 +135,7 @@
 
   function setBusy(value) {
     state.busy = value;
-    for (const button of $$("button.btn, button.quick-btn, button.upload-dropzone, button.card-export-btn")) {
+    for (const button of $$("button.btn, button.quick-btn, button.upload-dropzone, button.card-export-btn, button.tile-del")) {
       if (button.closest("#resolution-modal") || button.closest("#reboot-modal")) continue;
       button.disabled = value;
     }
@@ -829,6 +829,10 @@
       badge.textContent = isSys ? "系统自带（只读）" : "自定义";
       badge.className = `origin-badge ${isSys ? "system" : "custom"}`;
     }
+    const addBtn = $("#detail-add");
+    if (addBtn) {
+      addBtn.classList.toggle("hidden", isSys);
+    }
     const deleteBtn = $("#detail-delete");
     if (deleteBtn) {
       deleteBtn.classList.toggle("hidden", isSys);
@@ -836,15 +840,16 @@
     $("#detail-folder").textContent = group.name;
     $("#detail-title").textContent = group.title;
     $("#detail-sub").textContent =
-      group.subtitle || (isSys ? "直接读取自系统目录，不可更改或删除" : "自定义壁纸集");
+      group.subtitle || (isSys ? "直接读取自系统目录，不可更改或删除" : `自定义壁纸集 · 共 ${group.count} 张`);
     const grid = $("#detail-grid");
     grid.replaceChildren();
     $("#detail").classList.remove("hidden");
 
     await ensureCacheForGroup(group, false);
-    for (const image of group.images) {
-      const tile = element("button", "tile");
-      tile.type = "button";
+    group.images.forEach((image, idx) => {
+      const tile = element("div", "tile");
+      tile.setAttribute("role", "button");
+      tile.tabIndex = 0;
       const img = element("img");
       img.loading = "lazy";
       img.alt = image.file;
@@ -855,9 +860,22 @@
       });
       const label = element("span", "tile-label", image.file);
       tile.append(img, label);
+      if (!isSys) {
+        const delBtn = element("button", "tile-del");
+        delBtn.type = "button";
+        delBtn.title = `删除 ${image.file}`;
+        delBtn.setAttribute("aria-label", `删除 ${image.file}`);
+        delBtn.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+        delBtn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          deleteImageFromGroup(group, idx);
+        });
+        tile.append(delBtn);
+      }
       tile.addEventListener("click", () => openLightbox(img.src, `${group.name} / ${image.file}`));
       grid.append(tile);
-    }
+    });
   }
 
   function applyDeviceFormFactor(deviceName, characteristics, wmSize) {
@@ -1446,6 +1464,219 @@
       `META_VER=$(grep -E '^version=' "$p" 2>/dev/null | head -n 1 | cut -d'=' -f2-); ` +
       `[ -z "$META_NAME" ] && META_NAME="\${d##*/}"; break; fi; done`
     );
+  }
+
+  function nextImageIndex(group) {
+    let max = 0;
+    for (const image of group.images || []) {
+      const m = /^(\d+)\.[^.]+$/.exec(image.file || "");
+      if (m) max = Math.max(max, Number.parseInt(m[1], 10));
+    }
+    return max + 1;
+  }
+
+  async function addImagesToGroup(group, files) {
+    if (!group || group.readonly || state.busy) return;
+    const incoming = [];
+    for (const file of Array.from(files || [])) {
+      if (
+        !String(file.type || "").startsWith("image/") &&
+        !isImageName(file.name)
+      ) {
+        continue;
+      }
+      let width = 0;
+      let height = 0;
+      try {
+        const bitmap = await bitmapFromBlob(file);
+        width = bitmap.width || bitmap.naturalWidth || 0;
+        height = bitmap.height || bitmap.naturalHeight || 0;
+        if (bitmap.close) bitmap.close();
+      } catch (error) {
+        console.warn("Cannot read image size", file.name, error);
+      }
+      incoming.push({
+        file,
+        name: file.name,
+        size: file.size,
+        width,
+        height,
+        kind: classifyWallpaper(width, height),
+      });
+    }
+    if (!incoming.length) return;
+
+    const analysis = analyzeWallpapers(incoming);
+    let toAdd = incoming;
+    let choice = "all";
+    if (analysis.mismatched.length > 0) {
+      choice = await promptResolutionMismatch(analysis, "所选图片");
+      if (choice === "cancel") {
+        setNotice("已取消添加不适配的壁纸。");
+        return;
+      }
+      if (choice === "matched") {
+        toAdd = analysis.matched;
+      }
+    }
+    if (!toAdd.length) {
+      setNotice("没有匹配当前设备分辨率的壁纸可添加。");
+      return;
+    }
+
+    studioLog("INFO", `add images to ${group.name}: count=${toAdd.length}`);
+    setBusy(true);
+    setNotice("");
+    setProgress("#detail-progress", 0);
+    try {
+      const dir = group.dir || groupDir(group.name);
+      const cache = groupCacheDir(group.name);
+      await exec(`mkdir -p ${q(dir)} ${q(cache)}`);
+
+      const config = cloneConfig(group.config);
+      if (!Array.isArray(config.wallpapers)) config.wallpapers = [];
+      const existingRels = new Set(group.images.map((item) => item.rel));
+      let nextNum = nextImageIndex(group);
+
+      for (let i = 0; i < toAdd.length; i += 1) {
+        while (existingRels.has(`${nextNum}.jpg`)) nextNum += 1;
+        const rel = `${nextNum}.jpg`;
+        nextNum += 1;
+        existingRels.add(rel);
+
+        const sourceBlob = await imageBlob(toAdd[i].file);
+        const fullBlob = await resizeBlob(sourceBlob, MAX_DIM, JPEG_QUALITY);
+        await writeBlob(`${dir}/${rel}`, fullBlob);
+        const thumbBlob = await resizeBlob(fullBlob, THUMB_DIM, THUMB_QUALITY);
+        await writeBlob(`${cache}/${rel}`, thumbBlob);
+
+        config.wallpapers.push({
+          thumbPath: `./${rel}`,
+          originPath: `./${rel}`,
+          type: "wallpaper",
+        });
+        setProgress("#detail-progress", ((i + 1) / toAdd.length) * 88);
+      }
+
+      config.count = config.wallpapers.length;
+      config.slideCount = config.wallpapers.length;
+      await writeText(
+        `${dir}/wallpaper_config.json`,
+        JSON.stringify(config, null, 2)
+      );
+      setProgress("#detail-progress", 94);
+      const mapped = await exec(`sh ${q(`${MODULE_DIR}/apply_mapping.sh`)}`);
+      logExec("add images apply_mapping", mapped);
+      setProgress("#detail-progress", 100);
+
+      await loadGroups();
+      await refreshStatus();
+      const updated = state.groups.find((g) => g.name === group.name);
+      if (updated) await openDetail(updated);
+
+      const skipNote =
+        choice === "matched"
+          ? `（已跳过 ${analysis.mismatched.length} 张不适配）`
+          : "";
+      const needsReboot =
+        mapped.stdout.includes("Reboot to apply") || state.metaMode === "metamodule";
+      if (needsReboot) {
+        setNotice(`已向 ${group.title} 添加 ${toAdd.length} 张壁纸${skipNote}，需重启设备后生效。`, "ok");
+        openRebootModal(`向壁纸集 ${group.name} 添加 ${toAdd.length} 张壁纸`);
+      } else {
+        setNotice(`已向 ${group.title} 添加 ${toAdd.length} 张壁纸${skipNote}，点“刷新选择器”即可生效。`, "ok");
+      }
+      studioLog("INFO", `add images done: ${group.name} (+${toAdd.length})`);
+    } catch (error) {
+      studioLog("ERROR", `add images failed: ${error.stack || error.message}`);
+      setNotice(`添加图片失败：${error.message}`);
+    } finally {
+      setBusy(false);
+      setTimeout(() => setProgress("#detail-progress", null), 1000);
+    }
+  }
+
+  async function deleteImageFromGroup(group, imageIndex) {
+    if (!group || group.readonly || state.busy) return;
+    const image = group.images && group.images[imageIndex];
+    if (!image) return;
+    if (group.images.length <= 1) {
+      setNotice("壁纸集至少需要保留 1 张图片；如需移除整个壁纸集，请点击底部「删除此集」。");
+      return;
+    }
+    if (!window.confirm(`确定从「${group.title}」中删除 ${image.file} 吗？`)) return;
+
+    studioLog("INFO", `delete image from ${group.name}: ${image.rel}`);
+    setBusy(true);
+    try {
+      const dir = group.dir || groupDir(group.name);
+      const cache = groupCacheDir(group.name);
+      const config = cloneConfig(group.config);
+      const list = Array.isArray(config.wallpapers) ? config.wallpapers : [];
+
+      let removePos = -1;
+      let validSeen = 0;
+      for (let i = 0; i < list.length; i += 1) {
+        const raw = (list[i] && (list[i].originPath || list[i].thumbPath)) || "";
+        const rel = normalizeRel(raw);
+        if (!rel) continue;
+        if (validSeen === imageIndex) {
+          removePos = i;
+          break;
+        }
+        validSeen += 1;
+      }
+      if (removePos < 0) {
+        throw new Error("未在配置中找到对应图片记录");
+      }
+
+      list.splice(removePos, 1);
+      config.wallpapers = list;
+      config.count = list.length;
+      config.slideCount = list.length;
+
+      await writeText(
+        `${dir}/wallpaper_config.json`,
+        JSON.stringify(config, null, 2)
+      );
+
+      const stillReferenced = list.some((entry) => {
+        const raw = (entry && (entry.originPath || entry.thumbPath)) || "";
+        return normalizeRel(raw) === image.rel;
+      });
+      if (!stillReferenced) {
+        await exec(
+          `rm -f ${q(`${dir}/${image.rel}`)} ${q(`${cache}/${image.rel}`)} 2>/dev/null || true`
+        );
+      }
+
+      const mapped = await exec(`sh ${q(`${MODULE_DIR}/apply_mapping.sh`)}`);
+      logExec("delete image apply_mapping", mapped);
+
+      await loadGroups();
+      await refreshStatus();
+      const updated = state.groups.find((g) => g.name === group.name);
+      if (updated) {
+        await openDetail(updated);
+      } else {
+        closeDetail();
+      }
+
+      const needsReboot =
+        mapped.stdout.includes("Reboot to apply") || state.metaMode === "metamodule";
+      if (needsReboot) {
+        setNotice(`已删除 ${image.file}，重启设备后生效。`, "ok");
+        openRebootModal(`从壁纸集 ${group.name} 删除 ${image.file}`);
+      } else {
+        setNotice(`已从 ${group.title} 删除 ${image.file}。`, "ok");
+      }
+      studioLog("INFO", `delete image done: ${group.name}/${image.rel}`);
+    } catch (error) {
+      studioLog("ERROR", `delete image failed: ${error.stack || error.message}`);
+      setNotice(`删除图片失败：${error.message}`);
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function deleteGroup(group) {
@@ -2135,6 +2366,17 @@
     $("#detail-close").addEventListener("click", closeDetail);
     $("#detail").addEventListener("click", (event) => {
       if (event.target === $("#detail")) closeDetail();
+    });
+    $("#detail-add").addEventListener("click", () => {
+      if (state.selected && !state.selected.readonly && !state.busy) {
+        $("#detail-add-input").click();
+      }
+    });
+    $("#detail-add-input").addEventListener("change", (event) => {
+      if (state.selected && event.target.files && event.target.files.length) {
+        addImagesToGroup(state.selected, event.target.files);
+      }
+      event.target.value = "";
     });
     $("#detail-export").addEventListener("click", () => {
       if (state.selected) exportGroups([state.selected]);
