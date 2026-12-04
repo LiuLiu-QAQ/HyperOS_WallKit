@@ -1021,7 +1021,11 @@
 
   async function bitmapFromBlob(blob) {
     if (typeof createImageBitmap === "function") {
-      return createImageBitmap(blob);
+      try {
+        return await createImageBitmap(blob);
+      } catch (error) {
+        console.warn("createImageBitmap failed, falling back to Image", error);
+      }
     }
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(blob);
@@ -1854,12 +1858,13 @@
     const ext = String(name).split(".").pop().toLowerCase();
     if (ext === "png") return "image/png";
     if (ext === "webp") return "image/webp";
+    if (ext === "avif") return "image/avif";
     if (ext === "gif") return "image/gif";
     return "image/jpeg";
   }
 
   function isImageName(name) {
-    return /\.(jpe?g|png|webp|gif|bmp)$/i.test(name);
+    return /\.(jpe?g|png|webp|avif|gif|bmp)$/i.test(name);
   }
 
   function normalizeConfigForImport(config, available) {
@@ -1939,6 +1944,7 @@
 
       // Inspect image resolutions inside ZIP before writing to disk
       const zipImages = [];
+      let inspectFailed = 0;
       for (const entry of files) {
         if (!isImageName(entry.name)) continue;
         try {
@@ -1955,12 +1961,21 @@
               height,
               kind: classifyWallpaper(width, height),
             });
+          } else {
+            inspectFailed += 1;
+            studioLog("WARN", `zip inspect empty size: ${entry.name}`);
           }
         } catch (error) {
+          inspectFailed += 1;
           console.warn("Cannot inspect ZIP image size", entry.name, error);
+          studioLog("WARN", `zip inspect failed (${entry.name}): ${error.message}`);
         }
       }
       const zipAnalysis = analyzeWallpapers(zipImages);
+      studioLog(
+        "INFO",
+        `zip inspect (${state.deviceType}): total=${zipImages.length}, tablet=${zipAnalysis.tablet}, phone=${zipAnalysis.phone}, square=${zipAnalysis.square}, matched=${zipAnalysis.matched.length}, mismatched=${zipAnalysis.mismatched.length}, failed=${inspectFailed}`
+      );
       let zipImportChoice = "all";
       const excludedZipNames = new Set();
       if (zipAnalysis.mismatched.length > 0) {
