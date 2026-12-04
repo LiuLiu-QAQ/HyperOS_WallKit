@@ -1077,9 +1077,10 @@
 
   function classifyWallpaper(width, height) {
     if (!width || !height) return "unknown";
-    if (width > height) return "tablet";
-    if (height > width) return "phone";
-    return "square";
+    const ratio = width / height;
+    if (ratio <= 0.68) return "phone";
+    if (ratio >= 1.25) return "tablet";
+    return "universal";
   }
 
   function isWallpaperMismatched(kind) {
@@ -1091,14 +1092,14 @@
   function wallpaperKindTag(kind) {
     if (kind === "tablet") return "平板壁纸";
     if (kind === "phone") return "手机壁纸";
-    if (kind === "square") return "方形壁纸";
+    if (kind === "universal") return "通用壁纸";
     return "";
   }
 
   function analyzeWallpapers(items) {
     let tablet = 0;
     let phone = 0;
-    let square = 0;
+    let universal = 0;
     let unknown = 0;
     const matched = [];
     const mismatched = [];
@@ -1106,7 +1107,7 @@
       const kind = item.kind || classifyWallpaper(item.width, item.height);
       if (kind === "tablet") tablet += 1;
       else if (kind === "phone") phone += 1;
-      else if (kind === "square") square += 1;
+      else if (kind === "universal") universal += 1;
       else unknown += 1;
       if (isWallpaperMismatched(kind)) {
         mismatched.push(item);
@@ -1114,14 +1115,14 @@
         matched.push(item);
       }
     }
-    return { total: items.length, tablet, phone, square, unknown, matched, mismatched };
+    return { total: items.length, tablet, phone, universal, unknown, matched, mismatched };
   }
 
   function describeWallpaperTypes(analysis) {
     const parts = [];
     if (analysis.tablet > 0) parts.push(`${analysis.tablet} 张平板壁纸（横屏）`);
     if (analysis.phone > 0) parts.push(`${analysis.phone} 张手机壁纸（竖屏）`);
-    if (analysis.square > 0) parts.push(`${analysis.square} 张方形壁纸`);
+    if (analysis.universal > 0) parts.push(`${analysis.universal} 张通用壁纸`);
     if (!parts.length && analysis.total > 0) parts.push(`${analysis.total} 张壁纸`);
     return parts.join("、");
   }
@@ -1974,7 +1975,7 @@
       const zipAnalysis = analyzeWallpapers(zipImages);
       studioLog(
         "INFO",
-        `zip inspect (${state.deviceType}): total=${zipImages.length}, tablet=${zipAnalysis.tablet}, phone=${zipAnalysis.phone}, square=${zipAnalysis.square}, matched=${zipAnalysis.matched.length}, mismatched=${zipAnalysis.mismatched.length}, failed=${inspectFailed}`
+        `zip inspect (${state.deviceType}): total=${zipImages.length}, tablet=${zipAnalysis.tablet}, phone=${zipAnalysis.phone}, universal=${zipAnalysis.universal}, matched=${zipAnalysis.matched.length}, mismatched=${zipAnalysis.mismatched.length}, failed=${inspectFailed}`
       );
       let zipImportChoice = "all";
       const excludedZipNames = new Set();
